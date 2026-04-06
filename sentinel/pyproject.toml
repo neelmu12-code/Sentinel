@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sentinel-linux"
+version = "0.1.0"
+description = "A production-ready Linux security auditing toolkit with a Typer CLI."
+requires-python = ">=3.10"
+authors = [
+  { name = "Sentinel Maintainers", email = "maintainers@example.com" },
+]
+dependencies = [
+  "typer>=0.12,<1.0",
+]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: System Administrators",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Topic :: Security",
+  "Topic :: System :: Systems Administration",
+  "Topic :: Utilities",
+]
+keywords = ["linux", "security", "audit", "cli", "hardening"]
+
+[project.scripts]
+sentinel = "sentinel.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["sentinel*"]
+namespaces = true

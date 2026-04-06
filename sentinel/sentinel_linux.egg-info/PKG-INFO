@@ -1,0 +1,19 @@
+Metadata-Version: 2.4
+Name: sentinel-linux
+Version: 0.1.0
+Summary: A production-ready Linux security auditing toolkit with a Typer CLI.
+Author-email: Sentinel Maintainers <maintainers@example.com>
+Keywords: linux,security,audit,cli,hardening
+Classifier: Development Status :: 3 - Alpha
+Classifier: Environment :: Console
+Classifier: Intended Audience :: System Administrators
+Classifier: License :: OSI Approved :: MIT License
+Classifier: Operating System :: POSIX :: Linux
+Classifier: Programming Language :: Python :: 3
+Classifier: Programming Language :: Python :: 3.10
+Classifier: Programming Language :: Python :: 3.11
+Classifier: Topic :: Security
+Classifier: Topic :: System :: Systems Administration
+Classifier: Topic :: Utilities
+Requires-Python: >=3.10
+Requires-Dist: typer<1.0,>=0.12
