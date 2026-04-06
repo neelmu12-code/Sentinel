@@ -6,7 +6,7 @@ import typer
 
 from sentinel.reporter import load_latest_report, render_report_json, render_status, render_summary, save_report
 from sentinel.scanner import run_scan
-from sentinel.utils import LATEST_REPORT_PATH
+from sentinel.utils import get_latest_report_path
 
 __all__ = ["app"]
 
@@ -25,7 +25,7 @@ def scan() -> None:
     typer.echo()
 
     if saved:
-        typer.echo(f"Report saved to {LATEST_REPORT_PATH}")
+        typer.echo(f"Report saved to {get_latest_report_path()}")
     else:
         typer.echo("Unable to save the latest report to disk")
 

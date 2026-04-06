@@ -5,15 +5,35 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime, timezone
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
 from typing import Any, Sequence
 
-PACKAGE_ROOT = Path(__file__).resolve().parent
-PROJECT_ROOT = PACKAGE_ROOT.parent
-DATA_DIR = PROJECT_ROOT / "data"
-LATEST_REPORT_PATH = DATA_DIR / "latest_report.json"
+APP_NAME = "sentinel"
+REPORT_FILENAME = "latest_report.json"
+
+
+def get_app_data_dir() -> Path:
+    """Return Sentinel's user-writable data directory."""
+
+    xdg_data_home = os.environ.get("XDG_DATA_HOME")
+    if xdg_data_home:
+        base_dir = Path(xdg_data_home).expanduser()
+    else:
+        base_dir = Path.home() / ".local" / "share"
+
+    return base_dir / APP_NAME
+
+
+def get_latest_report_path() -> Path:
+    """Return the canonical location for the latest JSON report."""
+
+    return get_app_data_dir() / REPORT_FILENAME
+
+
+LATEST_REPORT_PATH = get_latest_report_path()
 
 
 @dataclass(frozen=True)

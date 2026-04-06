@@ -6,7 +6,7 @@ import json
 from typing import Any
 
 from sentinel.scorer import calculate_score, classify_score
-from sentinel.utils import LATEST_REPORT_PATH, now_iso, read_json_file, unique, write_json_file
+from sentinel.utils import get_latest_report_path, now_iso, read_json_file, unique, write_json_file
 
 REQUIRED_REPORT_FIELDS = {"timestamp", "score", "classification", "modules"}
 
@@ -26,13 +26,13 @@ def build_report(modules: list[dict[str, Any]]) -> dict[str, Any]:
 def save_report(report: dict[str, Any]) -> bool:
     """Save a scan report to the default data path."""
 
-    return write_json_file(LATEST_REPORT_PATH, report)
+    return write_json_file(get_latest_report_path(), report)
 
 
 def load_latest_report() -> dict[str, Any] | None:
     """Load the latest saved report when a valid one exists."""
 
-    report = read_json_file(LATEST_REPORT_PATH)
+    report = read_json_file(get_latest_report_path())
     if report is None:
         return None
     if not REQUIRED_REPORT_FIELDS.issubset(report):
