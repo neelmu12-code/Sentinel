@@ -52,7 +52,7 @@ def _count_auth_log_failures(now: datetime) -> int | None:
         return None
 
     try:
-        lines = AUTH_LOG_PATH.read_text(encoding="utf-8", errors="ignore").splitlines()
+        handle = AUTH_LOG_PATH.open("r", encoding="utf-8", errors="ignore")
     except OSError:
         return None
 
@@ -60,16 +60,17 @@ def _count_auth_log_failures(now: datetime) -> int | None:
     count = 0
     current_year = now.year
 
-    for line in lines:
-        if not any(marker in line for marker in FAILED_MARKERS):
-            continue
-        timestamp = _parse_auth_log_timestamp(line, current_year, now.tzinfo)
-        if timestamp is None:
-            continue
-        if timestamp > now + timedelta(minutes=5):
-            timestamp = timestamp.replace(year=current_year - 1)
-        if threshold <= timestamp <= now:
-            count += 1
+    with handle:
+        for line in handle:
+            if not any(marker in line for marker in FAILED_MARKERS):
+                continue
+            timestamp = _parse_auth_log_timestamp(line, current_year, now.tzinfo)
+            if timestamp is None:
+                continue
+            if timestamp > now + timedelta(minutes=5):
+                timestamp = timestamp.replace(year=current_year - 1)
+            if threshold <= timestamp <= now:
+                count += 1
 
     return count
 

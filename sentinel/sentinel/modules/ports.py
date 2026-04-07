@@ -19,12 +19,22 @@ SENSITIVE_PORTS = {
     143: "IMAP",
     443: "HTTPS",
     445: "SMB",
+    2049: "NFS",
+    2375: "Docker API",
+    2376: "Docker API (TLS)",
     3306: "MySQL",
     3389: "RDP",
     5432: "PostgreSQL",
+    5900: "VNC",
+    6443: "Kubernetes API",
     6379: "Redis",
+    8080: "HTTP-alt",
+    8443: "HTTPS-alt",
+    9200: "Elasticsearch",
+    11211: "Memcached",
     27017: "MongoDB",
 }
+PRIVILEGED_PORT_LIMIT = 1024
 WILDCARD_HOSTS = {"0.0.0.0", "::", "*", "[::]"}
 PRIVATE_IPV4_NETWORKS = (
     ipaddress.ip_network("10.0.0.0/8"),
@@ -107,14 +117,19 @@ def _assess_port_bindings(port: int, hosts: set[str]) -> tuple[list[str], list[s
 
     if categorized_hosts["wildcard"]:
         wildcard_host = categorized_hosts["wildcard"][0]
-        findings.append(f"Service on port {port} is listening on all interfaces ({wildcard_host})")
-        recommendations.append(f"Restrict port {port} to required interfaces only")
-        score_impact -= 3
-
         if sensitive_service is not None:
-            findings.append(f"Sensitive service exposed on port {port} ({sensitive_service})")
+            findings.append(
+                f"Sensitive service exposed on port {port} ({sensitive_service}) via all interfaces "
+                f"({wildcard_host})"
+            )
             recommendations.append(f"Review whether port {port} must be reachable from untrusted networks")
-            score_impact -= 4
+            score_impact -= 6
+            return findings, recommendations, score_impact
+
+        if port <= PRIVILEGED_PORT_LIMIT:
+            findings.append(f"Privileged service on port {port} is listening on all interfaces ({wildcard_host})")
+            recommendations.append(f"Restrict port {port} to required interfaces only")
+            score_impact -= 3
 
         return findings, recommendations, score_impact
 
@@ -133,19 +148,13 @@ def _assess_port_bindings(port: int, hosts: set[str]) -> tuple[list[str], list[s
 
     if categorized_hosts["private"]:
         private_hosts = categorized_hosts["private"]
-        if port == 53:
-            findings.append(
-                f"DNS service bound to private interface {_format_host_list(private_hosts)}; "
-                "review whether this is expected."
-            )
-            recommendations.append("Limit DNS exposure to required internal interfaces only")
-        else:
+        if port != 53:
             findings.append(
                 f"Sensitive service on port {port} ({sensitive_service}) is bound to private "
                 f"interface {_format_host_list(private_hosts)}"
             )
             recommendations.append(f"Confirm that port {port} is only reachable from trusted internal networks")
-        score_impact -= 2
+            score_impact -= 2
         return findings, recommendations, score_impact
 
     return findings, recommendations, score_impact

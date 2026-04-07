@@ -9,6 +9,12 @@ from sentinel.scorer import calculate_score, classify_score
 from sentinel.utils import get_latest_report_path, now_iso, read_json_file, unique, write_json_file
 
 REQUIRED_REPORT_FIELDS = {"timestamp", "score", "classification", "modules"}
+STATUS_LABELS = {
+    "ok": "OK",
+    "warning": "WARNING",
+    "error": "FAIL",
+    "fail": "FAIL",
+}
 
 
 def build_report(modules: list[dict[str, Any]]) -> dict[str, Any]:
@@ -88,6 +94,17 @@ def render_summary(report: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def render_detailed_modules(report: dict[str, Any]) -> str:
+    """Return a detailed per-module view for verbose scan output."""
+
+    rendered_modules = [
+        _render_module_details(module)
+        for module in report.get("modules", [])
+        if isinstance(module, dict)
+    ]
+    return "\n\n".join(rendered_modules)
+
+
 def render_status(report: dict[str, Any]) -> str:
     """Return a concise status view for the latest scan."""
 
@@ -101,3 +118,31 @@ def render_report_json(report: dict[str, Any]) -> str:
     """Return the saved report as formatted JSON."""
 
     return json.dumps(report, indent=2)
+
+
+def _render_module_details(module: dict[str, Any]) -> str:
+    findings = [str(item) for item in module.get("findings", [])] or ["No findings detected"]
+    recommendations = [str(item) for item in module.get("recommendations", [])] or ["No recommendations"]
+    lines = [
+        f"[+] {_format_module_heading(str(module.get('module', 'unknown')))}",
+        f"    Status: {_format_status_label(str(module.get('status', 'unknown')))}",
+        "    Findings:",
+    ]
+    lines.extend(f"      - {item}" for item in findings)
+    lines.append("    Recommendations:")
+    lines.extend(f"      - {item}" for item in recommendations)
+    return "\n".join(lines)
+
+
+def _format_module_heading(module_name: str) -> str:
+    words = module_name.replace("_", " ").split()
+    formatted_words = [word.upper() if word.lower() == "ssh" else word.capitalize() for word in words]
+    heading = " ".join(formatted_words) or "Unknown Module"
+    if not heading.endswith("Check"):
+        heading = f"{heading} Check"
+    return heading
+
+
+def _format_status_label(status: str) -> str:
+    normalized = status.strip().lower()
+    return STATUS_LABELS.get(normalized, normalized.upper() or "UNKNOWN")

@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=69", "wheel"]
+requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,19 +7,19 @@ name = "sentinel-linux"
 version = "0.1.0"
 description = "A production-ready Linux security auditing toolkit with a Typer CLI."
 readme = "README.md"
-license = { file = "LICENSE" }
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
 authors = [
-  { name = "Sentinel Maintainers", email = "maintainers@example.com" },
+  { name = "Sentinel Maintainers" },
 ]
 dependencies = [
-  "typer[all]>=0.12,<1.0",
+  "typer>=0.12,<1.0",
 ]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Environment :: Console",
   "Intended Audience :: System Administrators",
-  "License :: OSI Approved :: MIT License",
   "Operating System :: POSIX :: Linux",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.10",
@@ -31,9 +31,13 @@ classifiers = [
 keywords = ["linux", "security", "audit", "cli", "hardening"]
 
 [project.scripts]
-sentinel = "sentinel.cli:app"
+sentinel = "sentinel.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["sentinel*"]
-namespaces = true
+include = ["sentinel", "sentinel.*"]
+namespaces = false
+
+[tool.pytest.ini_options]
+addopts = "-ra"
+testpaths = ["tests"]

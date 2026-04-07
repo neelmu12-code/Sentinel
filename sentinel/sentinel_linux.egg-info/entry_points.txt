@@ -1,2 +1,2 @@
 [console_scripts]
-sentinel = sentinel.cli:app
+sentinel = sentinel.cli:main

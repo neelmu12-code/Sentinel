@@ -1,3 +1,5 @@
+LICENSE
+README.md
 pyproject.toml
 sentinel/__init__.py
 sentinel/__main__.py
@@ -6,7 +8,6 @@ sentinel/reporter.py
 sentinel/scanner.py
 sentinel/scorer.py
 sentinel/utils.py
-sentinel/dashboard/app.py
 sentinel/modules/__init__.py
 sentinel/modules/auth_logs.py
 sentinel/modules/firewall.py
@@ -19,3 +20,10 @@ sentinel_linux.egg-info/dependency_links.txt
 sentinel_linux.egg-info/entry_points.txt
 sentinel_linux.egg-info/requires.txt
 sentinel_linux.egg-info/top_level.txt
+tests/test_auth_logs.py
+tests/test_cli.py
+tests/test_firewall.py
+tests/test_ports.py
+tests/test_reporter.py
+tests/test_scorer.py
+tests/test_utils.py

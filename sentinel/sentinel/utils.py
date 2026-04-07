@@ -9,10 +9,15 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import tempfile
 from typing import Any, Sequence
 
 APP_NAME = "sentinel"
 REPORT_FILENAME = "latest_report.json"
+
+
+def _default_data_home() -> Path:
+    return Path.home() / ".local" / "share"
 
 
 def get_app_data_dir() -> Path:
@@ -21,8 +26,10 @@ def get_app_data_dir() -> Path:
     xdg_data_home = os.environ.get("XDG_DATA_HOME")
     if xdg_data_home:
         base_dir = Path(xdg_data_home).expanduser()
+        if not base_dir.is_absolute():
+            base_dir = _default_data_home()
     else:
-        base_dir = Path.home() / ".local" / "share"
+        base_dir = _default_data_home()
 
     return base_dir / APP_NAME
 
@@ -31,9 +38,6 @@ def get_latest_report_path() -> Path:
     """Return the canonical location for the latest JSON report."""
 
     return get_app_data_dir() / REPORT_FILENAME
-
-
-LATEST_REPORT_PATH = get_latest_report_path()
 
 
 @dataclass(frozen=True)
@@ -121,10 +125,32 @@ def read_json_file(path: Path) -> dict[str, Any] | None:
 def write_json_file(path: Path, payload: dict[str, Any]) -> bool:
     """Persist a JSON object to disk."""
 
+    temp_path: Path | None = None
+
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+        serialized = json.dumps(payload, indent=2) + "\n"
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            dir=path.parent,
+            prefix=f".{path.name}.",
+            suffix=".tmp",
+            delete=False,
+        ) as handle:
+            temp_path = Path(handle.name)
+            os.chmod(temp_path, 0o600)
+            handle.write(serialized)
+            handle.flush()
+            os.fsync(handle.fileno())
+
+        os.replace(temp_path, path)
     except OSError:
+        if temp_path is not None:
+            try:
+                temp_path.unlink()
+            except OSError:
+                pass
         return False
 
     return True

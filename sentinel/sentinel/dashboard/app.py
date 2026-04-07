@@ -1,7 +1,7 @@
 """Placeholder for the future Sentinel dashboard."""
 
 # This module will later host a Flask application.
-# The dashboard will read data/latest_report.json from disk.
+# The dashboard will read the latest report from Sentinel's user data directory.
 # It will display the latest security score, findings, and remediation guidance.
 
 
